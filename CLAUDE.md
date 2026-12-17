@@ -44,7 +44,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 pnpm install       # 의존성 설치
-pnpm dev           # 개발 서버 (http://localhost:3000)
+pnpm dev           # 개발 서버 (http://localhost:3001)
 pnpm build         # 프로덕션 빌드
 pnpm start         # 빌드 결과 실행
 pnpm lint          # ESLint 검사
