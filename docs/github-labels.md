@@ -177,7 +177,7 @@ Planner는 대충 적힌 이슈를, 구현 루프가 바로 착수할 수 있는
 # Planner가 할 일 (본문에 이 순서대로 적어 줘)
 1. 찾기 — gh issue list --label "status: needs-triage" 로 접수된 이슈를 찾는다.
 2. 읽기 — 이슈 본문과 프로젝트 맥락을 읽는다:
-   CLAUDE.md, docs/prd/README.md, docs/github-labels.md, docs/design-tokens.md,
+   AGENTS.md, docs/prd/README.md, docs/github-labels.md, docs/design-tokens.md,
    그리고 이슈와 관련된 소스 파일.
 3. 다듬기 — 이슈 제목과 본문을 다음 형식으로 다시 쓴다.
    - 제목: "상품 상세: 이미지·본문 간격과 가격 표시 정리"처럼 한눈에 읽히는 한 가지 일

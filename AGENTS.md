@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to coding agents (Codex CLI 등) when working with code in this repository.
 
 ## 프로젝트 개요
 
@@ -48,9 +48,11 @@ pnpm dev           # 개발 서버 (http://localhost:3001)
 pnpm build         # 프로덕션 빌드
 pnpm start         # 빌드 결과 실행
 pnpm lint          # ESLint 검사
+pnpm test          # 테스트 한 번 실행 (vitest run)
+pnpm test:watch    # 테스트 watch 모드 (파일 저장 시 자동 재실행)
 ```
 
-테스트 프레임워크는 설정되어 있지 않다.
+테스트 프레임워크는 **Vitest** + **React Testing Library**다 (`vitest.config.mts`, setup: `src/test/setup.ts`). 테스트 파일은 `src/**/*.test.ts(x)` 패턴에 둔다.
 
 ## 아키텍처
 
