@@ -8,6 +8,10 @@ on:
 jobs:
   lint-and-test:
     runs-on: ubuntu-latest
+    # .env는 저장소에 커밋되지 않으므로 CI에서 직접 지정한다.
+    # (prisma.config.ts가 DATABASE_URL을 요구하며, 테스트는 격리된 test.db를 별도로 만든다)
+    env:
+      DATABASE_URL: "file:./dev.db"
     steps:
       - uses: actions/checkout@v4          # 1. 코드 받아오기
       - uses: pnpm/action-setup@v4        # 2. pnpm 설치
