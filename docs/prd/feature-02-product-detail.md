@@ -10,7 +10,21 @@
 - 사용자로서, 상세 화면에서 목록으로 쉽게 돌아가고 싶다.
 
 ## 3. 대상 파일
+
+### 백엔드 (구현 예정)
+- `prisma/schema.prisma` — `Product` 모델 (→ `products` 테이블, SQLite) — **공통 사양으로 이미 구현 완료**
+- `prisma/seed.ts` — PRD 확정 상품 6개 시드 스크립트 (`pnpm db:seed`) — **공통 사양으로 이미 구현 완료**
+- `src/lib/prisma.ts` — Prisma 클라이언트 singleton (better-sqlite3 어댑터) — **공통 사양으로 이미 구현 완료**
+- `src/app/api/products/[id]/route.ts` — `GET /api/products/[id]` 상품 상세 API (기능 2에서 신규 추가)
+- `src/app/api/products/[id]/route.test.ts` — API 계약 테스트 (기능 2에서 신규 추가)
+
+### 프론트엔드 (구현 예정)
 - `src/app/products/[id]/page.tsx` — 상세 페이지
+
+### API 계약 (`GET /api/products/[id]`) — 설계 (기능 2 구현 시 확정)
+- 응답: `200` + JSON 객체. 필드는 공통 사양의 `Product` 모양 그대로 — `id`, `name`, `price`, `imageUrl`, `description`.
+- 없는 `id`: `404` + 에러 응답.
+- 데이터 출처: `prisma.product.findUnique({ where: { id } })` (DB의 `products` 테이블).
 
 ## 4. 화면 / UI
 - 2단 레이아웃(데스크톱): 좌측 상품 이미지, 우측 상품 정보. 모바일에서는 세로 스택.
@@ -22,8 +36,8 @@
 - **"목록으로 돌아가기"** 링크/버튼 → `/products` (`next/link`).
 
 ## 5. 동작 규칙
-- URL 파라미터 `id`로 `products` 배열에서 상품을 찾는다: `products.find(p => p.id === id)`.
-- 해당 `id`의 상품이 **없으면** Next.js `notFound()`를 호출해 404 처리한다.
+- 데이터는 `GET /api/products/[id]` 응답으로 받는다 (또는 서버 컴포넌트에서 `prisma.product.findUnique`로 직접 조회).
+- 해당 `id`의 상품이 **없으면**(API `404`) Next.js `notFound()`를 호출해 404 화면을 노출한다.
 - (권장) `generateStaticParams`로 6개 상품 경로를 정적 생성한다.
 
 ## 6. 수용 기준 (Acceptance Criteria)
