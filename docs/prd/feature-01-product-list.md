@@ -10,8 +10,22 @@
 - 사용자로서, 관심 있는 상품 카드를 클릭해 상세 정보를 보고 싶다.
 
 ## 3. 대상 파일
+
+### 백엔드 (구현 완료)
+- `prisma/schema.prisma` — `Product` 모델 (→ `products` 테이블, SQLite)
+- `prisma/seed.ts` — PRD 확정 상품 6개 시드 스크립트 (`pnpm db:seed`)
+- `src/lib/prisma.ts` — Prisma 클라이언트 singleton (better-sqlite3 어댑터)
+- `src/app/api/products/route.ts` — `GET /api/products` 상품 목록 API
+- `src/app/api/products/route.test.ts` — API 계약 테스트
+
+### 프론트엔드 (구현 예정)
 - `src/app/products/page.tsx` — 목록 페이지
 - `src/components/ProductCard.tsx` — 개별 상품 카드
+
+### API 계약 (`GET /api/products`)
+- 응답: `200` + JSON 배열. 각 항목의 필드는 공통 사양의 `Product` 모양 그대로 — `id`, `name`, `price`, `imageUrl`, `description`.
+- 순서: `id` 오름차순.
+- 데이터 출처: `prisma.product.findMany()` (DB의 `products` 테이블).
 
 ## 4. 화면 / UI
 - 페이지 제목: **"상품 목록"** (또는 공통 헤더로 대체).
@@ -24,7 +38,7 @@
   - 카드 전체가 `/products/[id]`로 이동하는 링크(`next/link`).
 
 ## 5. 동작 규칙
-- 데이터는 `src/data/products.ts`의 `products` 배열을 import 하여 렌더링.
+- 데이터는 `GET /api/products` 응답으로 받아 렌더링.
 - 상품 6개이므로 페이지네이션·무한스크롤 없음.
 - 카드 클릭 시 `product.id` 기반 라우팅(`/products/${product.id}`).
 
