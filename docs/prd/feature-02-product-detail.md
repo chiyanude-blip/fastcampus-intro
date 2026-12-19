@@ -11,19 +11,19 @@
 
 ## 3. 대상 파일
 
-### 백엔드 (구현 예정)
-- `prisma/schema.prisma` — `Product` 모델 (→ `products` 테이블, SQLite) — **공통 사양으로 이미 구현 완료**
-- `prisma/seed.ts` — PRD 확정 상품 6개 시드 스크립트 (`pnpm db:seed`) — **공통 사양으로 이미 구현 완료**
-- `src/lib/prisma.ts` — Prisma 클라이언트 singleton (better-sqlite3 어댑터) — **공통 사양으로 이미 구현 완료**
-- `src/app/api/products/[id]/route.ts` — `GET /api/products/[id]` 상품 상세 API (기능 2에서 신규 추가)
-- `src/app/api/products/[id]/route.test.ts` — API 계약 테스트 (기능 2에서 신규 추가)
+### 백엔드 (구현 완료)
+- `prisma/schema.prisma` — `Product` 모델 (→ `products` 테이블, SQLite)
+- `prisma/seed.ts` — PRD 확정 상품 6개 시드 스크립트 (`pnpm db:seed`)
+- `src/lib/prisma.ts` — Prisma 클라이언트 singleton (better-sqlite3 어댑터)
+- `src/app/api/products/[id]/route.ts` — `GET /api/products/[id]` 상품 상세 API
+- `src/app/api/products/[id]/route.test.ts` — API 계약 테스트
 
 ### 프론트엔드 (구현 예정)
 - `src/app/products/[id]/page.tsx` — 상세 페이지
 
-### API 계약 (`GET /api/products/[id]`) — 설계 (기능 2 구현 시 확정)
+### API 계약 (`GET /api/products/[id]`)
 - 응답: `200` + JSON 객체. 필드는 공통 사양의 `Product` 모양 그대로 — `id`, `name`, `price`, `imageUrl`, `description`.
-- 없는 `id`: `404` + 에러 응답.
+- 없는 `id`: `404` + 에러 JSON (`{ "error": "id가 <id>인 상품을 찾을 수 없습니다" }`).
 - 데이터 출처: `prisma.product.findUnique({ where: { id } })` (DB의 `products` 테이블).
 
 ## 4. 화면 / UI

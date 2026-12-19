@@ -21,10 +21,9 @@ Next.js 기반의 간단한 쇼핑몰. 사용자는 **상품 목록을 보고**,
 
 ### 범위
 
-- **포함**: 상품 목록 화면, 상품 상세 화면, 상품 데이터(SQLite + Prisma 7), 상품 목록 API(`GET /api/products`)
+- **포함**: 상품 목록 화면, 상품 상세 화면, 상품 데이터(SQLite + Prisma 7), 상품 목록 API(`GET /api/products`), 상품 상세 API(`GET /api/products/[id]`)
 - **제외**: 검색·필터·정렬, 장바구니·결제·주문, 로그인/인증, 관리자 기능, 상품 등록/수정/삭제
 
-> 상품 상세 API(`GET /api/products/[id]`)는 기능 2(상품 상세) 구현 시 추가한다.
 
 ---
 
@@ -61,9 +60,11 @@ fastcampus-intro/
 │   │   ├── page.tsx                            # 홈 → /products 노출/리다이렉트
 │   │   ├── globals.css                         # Tailwind 지시어
 │   │   ├── api/
-│   │   │   └── products/
+│   │   │   └── products/               # 상품 API (목록 + 상세)
 │   │   │       ├── route.ts                    # 기능 1: GET /api/products (상품 목록 API)
-│   │   │       └── route.test.ts               # API 계약 테스트
+│   │   │       ├── route.test.ts               # API 계약 테스트
+│   │   │       ├── [id]/route.ts               # 기능 2: GET /api/products/[id] (상품 상세 API)
+│   │   │       └── [id]/route.test.ts          # 상세 API 계약 테스트
 │   │   └── products/
 │   │       ├── page.tsx                        # 기능 1: 상품 목록
 │   │       └── [id]/
