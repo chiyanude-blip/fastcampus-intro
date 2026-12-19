@@ -1,0 +1,79 @@
+/* ================================================================
+ * 패캠 스토어 디자인 토큰 시스템 (SSOT)
+ * 설계 명세: docs/design/design-tokens.md
+ *
+ * 3레벨 아키텍처 (KRDS 채택):
+ *   Primitive (기본 값) → Semantic (의미 부여) → Component (미래)
+ * 화면 코드는 Semantic 토큰만 직접 사용하고,
+ * Primitive(gray-*, brand-*, teal-*, orange-*, blue-*)의 직접 사용은
+ * front-qa 검수에서 반려 대상이다.
+ * ================================================================ */
+
+/* 서체 — 패스트캠퍼스와 동일하게 Pretendard */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+
+/* ---------------- Primitive 토큰 ---------------- */
+@theme {
+  /* 브랜드 (패스트캠퍼스 레드 #fc1c49 기준 파생 램프) */
+  --color-brand-50: #fff0f3;
+  --color-brand-100: #ffdfe6;
+  --color-brand-400: #ff4d75;
+  --color-brand-500: #fc1c49;
+  --color-brand-600: #e90f3e;
+  --color-brand-700: #c20a33;
+
+  /* 보조 액센트 (패스트캠퍼스에서 추출) */
+  --color-teal-400: #50e3c2;
+  --color-orange-400: #ff7450;
+  --color-blue-400: #3b83ff;
+
+  /* 중성 그레이 (패스트캠퍼스에서 추출) */
+  --color-gray-50: #f5f5f6;
+  --color-gray-100: #e7e7e8;
+  --color-gray-200: #cfd0d1;
+  --color-gray-300: #b7b9ba;
+  --color-gray-400: #a0a2a3;
+  --color-gray-500: #8a8c8d;
+  --color-gray-600: #747678;
+  --color-gray-700: #4b4d4f;
+  --color-gray-800: #37393b;
+  --color-gray-900: #252729;
+  --color-gray-950: #171b1f;
+
+  /* 서체 스택 */
+  --font-sans:
+    "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+
+  /* 모서리 */
+  --radius-card: 0.75rem;
+  --radius-button: 0.5rem;
+}
+
+/* ---------------- Semantic 토큰 (화면 코드가 쓰는 유일한 레벨) ---------------- */
+@theme {
+  --color-bg-page: var(--color-gray-50);
+  --color-bg-surface: #ffffff;
+  --color-bg-brand: var(--color-brand-500);
+
+  --color-text-primary: var(--color-gray-950);
+  --color-text-secondary: var(--color-gray-600);
+  --color-text-muted: var(--color-gray-400);
+  --color-text-inverse: #ffffff;
+  --color-text-brand: var(--color-brand-600);
+
+  --color-border-default: var(--color-gray-200);
+}
+
+/* 모드 — KRDS "선명한 화면 모드" 개념 준용.
+ * 어두운 화면에서 Semantic 토큰만 재매핑해 화면 코드는 그대로 둔다. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg-page: var(--color-gray-950);
+    --color-bg-surface: var(--color-gray-900);
+    --color-text-primary: var(--color-gray-50);
+    --color-text-secondary: var(--color-gray-300);
+    --color-text-muted: var(--color-gray-500);
+    --color-border-default: var(--color-gray-700);
+  }
+}
