@@ -51,4 +51,6 @@ next-env.d.ts
 .glm-hammer/
 
 # claude code
-.claude/
+# .claude/ 아래는 기본 무시하되, 저장소로 공유하는 subagent(에이전트 루프)만 추적한다
+.claude/*
+!.claude/agents/
