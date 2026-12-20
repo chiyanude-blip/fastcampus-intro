@@ -76,7 +76,7 @@ QA는 작업 과정에 전혀 참여하지 않았고, 작업자의 사정도 일
    - agent-browser open http://localhost:3000/products (검사 대상 경로)
    - agent-browser wait --load networkidle
    - agent-browser screenshot /tmp/qa-<이슈번호>.png  — 스크린샷은 저장소가 아니라 /tmp 에 저장한다.
-   - Read 도구로 스크린샷 파일을 열어 직접 확인한다. 완료 조건·docs/prd/ 수용 기준·docs/design-tokens.md 와 대조한다.
+   - Read 도구로 스크린샷 파일을 열어 직접 확인한다. 완료 조건·docs/prd/ 수용 기준·docs/design/design-tokens.md 와 대조한다.
    - 반응형이 완료 조건에 들어 있으면 agent-browser set viewport 375 812 로 모바일 폭을 만들어
      다시 스크린샷을 찍어 비교한다.
    - 마치면 반드시 정리한다: agent-browser close 하고 dev 서버도 종료한다.
