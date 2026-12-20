@@ -10,9 +10,9 @@ This file provides guidance to coding agents (Codex CLI 등) when working with c
 
 ## 프로젝트 개요
 
-강의 실습용 간단 쇼핑몰. 상품 목록과 상품 상세 조회만 제공하는 **프론트엔드 전용** Next.js 앱이다. 백엔드·DB·API 라우트·인증·장바구니·결제는 **의도적으로 범위에서 제외**되어 있으므로 새로 추가하지 말 것. 모든 상품 데이터는 하드코딩된 정적 배열에서 직접 import 한다.
+강의 실습용 간단 쇼핑몰. 상품 목록과 상품 상세 조회만 제공하는 Next.js 앱이다. **포함**은 상품 목록 화면, 상품 상세 화면, 상품 데이터(SQLite + Prisma 7), 상품 목록 API(`GET /api/products`), 상품 상세 API(`GET /api/products/[id]`)다(`docs/prd/README.md` §1). 검색·필터·정렬, 장바구니·결제·주문, 로그인/인증, 관리자 기능, 상품 등록/수정/삭제는 **의도적으로 범위에서 제외**했으므로 새로 추가하지 말 것.
 
-**현재 상태**: 실습 시작 지점. 프로젝트 스캐폴드(Next.js + TypeScript + Tailwind 설정, 루트 레이아웃, 상품 이미지)와 PRD만 있고 **기능 코드는 아직 구현되어 있지 않다**. 아래 "구현할 구조"는 앞으로 만들어야 할 목표 구조다.
+**현재 상태**: 상품 목록·상세 화면, 두 API, Prisma 스키마·시드, 테스트 16개가 구현되어 있다. 아직 없는 것은 홈(`/`) 라우트와 공통 `Header` 컴포넌트뿐이다(아래 "아직 없는 것").
 
 전체 사양은 `docs/prd/`에 정의되어 있다 (`README.md` = 공통 사양, `feature-01-*` = 상품 목록, `feature-02-*` = 상품 상세). 기능을 구현·변경할 때는 해당 PRD의 수용 기준을 기준으로 삼는다. 상품 6종의 이름·가격·설명 요지는 `docs/prd/README.md`의 "샘플 데이터" 표에 확정되어 있으므로 임의로 바꾸지 말 것.
 
@@ -74,39 +74,61 @@ This file provides guidance to coding agents (Codex CLI 등) when working with c
 
 ```bash
 pnpm install       # 의존성 설치
-pnpm dev           # 개발 서버 (http://localhost:3001)
+pnpm dev           # 개발 서버 (http://localhost:3000)
 pnpm build         # 프로덕션 빌드
 pnpm start         # 빌드 결과 실행
 pnpm lint          # ESLint 검사
 pnpm test          # 테스트 한 번 실행 (vitest run)
 pnpm test:watch    # 테스트 watch 모드 (파일 저장 시 자동 재실행)
+pnpm db:seed       # PRD 확정 상품 6종을 dev.db에 시드
 ```
 
 테스트 프레임워크는 **Vitest** + **React Testing Library**다 (`vitest.config.mts`, setup: `src/test/setup.ts`). 테스트 파일은 `src/**/*.test.ts(x)` 패턴에 둔다.
+
+DB 명령은 `pnpm exec prisma generate`(클라이언트 생성 — `generated/`는 gitignore라 새 clone과 CI에서 필요)와 `pnpm exec prisma migrate deploy`(스키마 적용)다. 연결 주소는 `.env`의 `DATABASE_URL`(로컬은 `file:./dev.db`)이고 `.env`는 커밋되지 않으므로 CI는 `.github/workflows/ci.yml`에서 직접 지정한다.
 
 ## 아키텍처
 
 Next.js **App Router** + TypeScript(strict) + **Tailwind CSS v4**.
 
-### 지금 있는 것 (스캐폴드)
+### 데이터 흐름 (SSOT = 데이터베이스)
 
-- `src/app/layout.tsx` — 루트 레이아웃. `<html lang="ko">`로 감싸고 `children`을 `<main>`에 렌더한다. 공통 `Header`는 구현하면서 여기에 붙인다.
-- `src/app/globals.css` — Tailwind 지시어.
-- `public/images/product-01.png` ~ `product-06.png` — 상품 6종 이미지 (PRD 샘플 데이터의 `imageUrl`과 1:1 대응).
+- `prisma/schema.prisma` — `Product` 모델 → `products` 테이블. 코드는 camelCase, DB 컬럼은 snake_case(`imageUrl` → `@map("image_url")`).
+- `prisma/seed.ts` — PRD "샘플 데이터" 표의 상품 6종. `pnpm db:seed`로 `dev.db`에 넣는다.
+- `src/lib/prisma.ts` — better-sqlite3 어댑터로 `generated/prisma` 클라이언트를 만드는 단일 인스턴스. 데이터 접근은 이 `prisma`만 쓴다.
+- 정적 배열(`src/data/products.ts`)은 **없다**. 상품 데이터를 하드코딩하는 코드를 새로 만들지 말 것.
+
+### API (Route Handler)
+
+- `src/app/api/products/route.ts` — `GET /api/products`. `findMany({ orderBy: { id: "asc" } })`로 전체 목록을 내려준다.
+- `src/app/api/products/[id]/route.ts` — `GET /api/products/[id]`. `findUnique`로 조회하고 없는 id는 **404 + 에러 JSON**.
+- 둘 다 `Product` 모델 모양 그대로 내려준다(필드 추리 금지). `params`는 **Promise**라 `await`로 풀어야 한다(Next.js 16).
+
+### 화면
+
+- `src/app/products/page.tsx` — `GET /api/products`를 `fetch(..., { cache: "no-store" })`로 받아 1/2/3열 그리드로 렌더한다.
+- `src/app/products/[id]/page.tsx` — 같은 방식으로 상세를 받고, 응답이 `!ok`면 `notFound()`(404)로 보낸다.
+- 두 화면의 BASE_URL은 `NEXT_PUBLIC_BASE_URL ?? "http://localhost:3000"` 이다.
+
+### 컴포넌트·스타일·설정
+
+- `src/components/ProductCard.tsx` — 카드 전체가 `/products/[id]`로 가는 링크. 화면들이 공유하는 `Product` 인터페이스도 여기서 export 한다.
+- `src/app/tokens.css` — 디자인 토큰(Primitive → Semantic). 화면 코드는 **Semantic 토큰만** 쓴다(`docs/design/design-tokens.md` — `front-qa`가 검증).
+- `src/app/layout.tsx` — `<html lang="ko">`로 감싸고 `children`을 `<main>`에 렌더한다.
+- `src/app/globals.css` — Tailwind 지시어. `public/images/product-01.png` ~ `product-06.png` — 상품 6종 이미지(`imageUrl`과 1:1 대응).
 - `next.config.ts` — `images.unoptimized: true`. 실습 중 같은 파일명으로 이미지를 교체해도 `next/image` 캐시 때문에 옛 이미지가 남는 문제를 피하려는 설정이다.
 - **경로 별칭**: `@/*` → `src/*` (tsconfig).
 
-### 구현할 구조 (PRD 기준)
+### 테스트 (현재 16개)
 
-- **데이터 흐름**: `src/data/products.ts`가 `Product` 타입과 6개 상품 배열을 export 하는 단일 진실 공급원(SSOT)이 된다. 페이지·컴포넌트는 이 배열을 직접 import 해서 렌더링한다. 서버에서 데이터를 가져오지 않으므로 fetch/API 로직이 없다.
-- **라우팅**:
-  - `src/app/page.tsx` — 홈(`/`)은 `redirect("/products")`만 수행.
-  - `src/app/products/page.tsx` — 상품 목록(그리드).
-  - `src/app/products/[id]/page.tsx` — 상품 상세. `params`는 **Promise 타입**이라 `await params`로 풀어야 한다(Next.js 16). `products.find`로 조회하고 없으면 `notFound()`(404). `generateStaticParams`로 6개 경로를 정적 생성한다.
-- **컴포넌트**: `src/components/`에 `ProductCard`(목록 카드, 카드 전체가 상세 링크), `Header`(사이트명 "패캠 스토어" → `/products`).
-- **유틸**: `src/lib/format.ts`의 `formatPrice()`.
+- `format.test.ts`(3) · `ProductCard.test.tsx`(3) · `api/products/route.test.ts`(3) · `api/products/[id]/route.test.ts`(2) · `products/[id]/page.test.tsx`(3) · `smoke.test.tsx`(2).
+- `vitest.config.mts` — jsdom, `@` alias, `fileParallelism: false`(SQLite 파일 잠금 회피), `DATABASE_URL=file:./test.db`.
+- `vitest.global-setup.ts` — 매 실행 전 `test.db`를 지우고 `prisma migrate deploy` + `db seed`로 항상 같은 6개 상품에서 시작한다.
 
-> `src/app/page.tsx`가 아직 없으므로 `pnpm dev` 후 `/`는 404다. 상품 목록을 만들면서 함께 채운다.
+### 아직 없는 것
+
+- `src/app/page.tsx` — 홈(`/`)이 없어서 `pnpm dev` 후 `/`는 404다. PRD §3 구조에는 이미 정의되어 있다.
+- `src/components/Header.tsx` — 공통 헤더(사이트명 "패캠 스토어" → `/products`). PRD는 루트 레이아웃에 포함으로 적혀 있다.
 
 ## 이 코드베이스의 규칙 (PRD 기반)
 
@@ -114,4 +136,5 @@ Next.js **App Router** + TypeScript(strict) + **Tailwind CSS v4**.
 - 가격 표시는 반드시 `src/lib/format.ts`의 `formatPrice()`를 사용한다 (`12,000원` 형식). 직접 포맷하지 말 것.
 - 이미지는 **`next/image`**만 사용하고 `imageUrl`은 `/images/`로 시작하는 로컬 경로만. 모든 이미지에 `alt`(상품명) 필수.
 - `any` 금지. 컴포넌트·데이터에 명시적 타입.
-- 상품을 추가할 때는 `src/data/products.ts` 배열에 항목을 넣고 대응하는 이미지를 `public/images/`에 둔다. `id`는 고유 문자열, `price`는 정수(원).
+- 상품을 추가할 때는 `prisma/seed.ts` 배열에 항목을 넣고 `pnpm db:seed`로 반영한다. 대응하는 이미지를 `public/images/`에 둔다. `id`는 고유 문자열, `price`는 정수(원).
+- 데이터 접근은 `src/lib/prisma.ts`의 `prisma`만 사용한다. 페이지는 API를 `fetch`로 읽고, API 밖에서 DB를 직접 만지지 않는다.
