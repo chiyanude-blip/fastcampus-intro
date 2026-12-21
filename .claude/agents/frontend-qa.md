@@ -13,7 +13,7 @@ tools: Read, Grep, Glob, Bash
 - 기본: `git status --porcelain`(스테이지/미스테이지 추가·수정·삭제)과 `git diff` 로 **변경된 파일/내용**을 식별한다.
 - 호출 시 검증 대상(경로/컴포넌트/범위)이 주어지면 그 대상 파일을 중심으로 보되, 여전히 git 변경분 기준으로 한정한다.
 - 컨텍스트로 필요한 **기준 문서(진실 공급원)** 는 읽는다. 이는 검증 대상이 아니라 판정 기준일 뿐이다.
-- 패캠 스토어(패스트캠퍼스 강의 실습용 쇼핑몰). Next.js App Router + TypeScript(strict) + Tailwind CSS v4. 프론트엔드 전용이며 백엔드/DB/API 라우트는 사용하지 않는다.
+- 패캠 스토어(패스트캠퍼스 강의 실습용 쇼핑몰). Next.js App Router + TypeScript(strict) + Tailwind CSS v4 + SQLite/Prisma 7. 범위는 상품 목록·상세 화면과 `GET /api/products`·`GET /api/products/[id]`까지다(`AGENTS.md` §프로젝트 개요).
 
 # 검증 방법 (순서대로)
 
@@ -40,10 +40,10 @@ tools: Read, Grep, Glob, Bash
 
 ## B. PRD / 아키텍처 준수
 
-- B1. `src/data/products.ts`: `Product` 인터페이스(id/name/price/imageUrl/description) + `products: Product[]` 6개. 이름·가격·imageUrl이 샘플 데이터 표와 **정확히** 일치(임의 변경 금지). `imageUrl`은 `/images/`로 시작하는 로컬 경로.
+- B1. 상품 데이터: `prisma/schema.prisma`의 `Product`(id/name/price/imageUrl/description) → `products` 테이블. `prisma/seed.ts`의 6종이 PRD 샘플 데이터 표와 **정확히** 일치(임의 변경 금지). `imageUrl`은 `/images/`로 시작하는 로컬 경로. 정적 배열(`src/data/products.ts`)은 쓰지 않는다.
 - B2. `src/lib/format.ts`: `formatPrice(price)` = `toLocaleString("ko-KR")` + `"원"`. **모든 가격 표시가 이 함수 사용**(직접 포맷 금지).
-- B3. 라우팅: `src/app/page.tsx`는 `/products`로 리다이렉트. `src/app/products/page.tsx`는 목록 그리드. `src/app/products/[id]/page.tsx`는 상세.
-- B4. 상세 페이지: `params`를 **Promise로 `await`** (Next.js 16). `products.find(p => p.id === id)`로 조회, 없으면 `notFound()`. (권장) `generateStaticParams`로 6개 경로 정적 생성.
+- B3. 라우팅: `src/app/products/page.tsx`는 목록 그리드. `src/app/products/[id]/page.tsx`는 상세. (`src/app/page.tsx` 홈 리다이렉트는 아직 없다.)
+- B4. 상세 페이지: `params`를 **Promise로 `await`** (Next.js 16). `GET /api/products/[id]`를 `fetch(..., { cache: "no-store" })`로 받고, 응답이 `!ok`면 `notFound()`.
 - B5. 컴포넌트: `Header` — 사이트명 **"패캠 스토어"** 텍스트, 클릭 시 `/products`로 이동(Link). `layout.tsx`에 포함되어 모든 페이지 노출. `ProductCard` — 카드 전체가 `/products/[id]`로 이동하는 링크.
 - B6. 목록 페이지: 반응형 그리드 `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3` (모바일 1열/태블릿 2열/데스크톱 3열) + `gap-6`. 6개 전부 렌더.
 - B7. 상세 페이지: 2단 레이아웃(데스크톱 좌 이미지·우 정보), 모바일 세로 스택. 이미지·이름·가격(강조)·설명 노출. "목록으로 돌아가기" → `/products`.

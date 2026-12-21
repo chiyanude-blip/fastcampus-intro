@@ -17,7 +17,7 @@
    `$ARGUMENTS`에 이슈 번호가 있으면 그 이슈 하나만 집고, 없으면 대기열의 **가장 오래된 이슈 하나만** 집는다.
    **한 번에 이슈 하나만** 처리한다.
 2. **읽기** — `gh issue view <번호>` 로 제목·본문·댓글을 읽고, 프로젝트 맥락을 함께 읽는다.
-   - `AGENTS.md` — 프로젝트 규칙·범위(프론트엔드 전용)·브랜치 전략
+   - `AGENTS.md` — 프로젝트 규칙·범위(상품 목록·상세 화면 + 조회 API 2종 + Prisma)·브랜치 전략
    - `docs/github-labels.md` — 라벨 규약 (신호등)
    - `docs/prd/README.md` — 공통 사양·샘플 데이터 (상품 이름·가격은 표에서 확정, 임의 변경 금지)
    - `docs/prd/feature-01-product-list.md` · `docs/prd/feature-02-product-detail.md` — 기능별 수용 기준
